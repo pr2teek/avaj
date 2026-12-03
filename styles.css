@@ -27,17 +27,31 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141413;
-  --surface: #1e1e1c;
-  --text: #f3f2ee;
-  --muted: #a8a6a0;
-  --border: #32322e;
-  --pink: #3b2322;
-  --purple: #2c253d;
-  --green: #203324;
-  --blue: #1f2d3a;
-  --yellow: #38311c;
+  --bg: #121211;
+  --surface: #1f1e1c;
+  --text: #f2f0eb;
+  --muted: #aaa69f;
+  --border: #353430;
+  --pink: #3b2524;
+  --purple: #30283f;
+  --green: #23372a;
+  --blue: #243440;
+  --yellow: #3b331d;
 }
+:root[data-theme="dark"] .feed-heading,
+:root[data-theme="dark"] .post-card,
+:root[data-theme="dark"] .note-card { color: #f2f0eb; }
+:root[data-theme="dark"] .post-card .post-time,
+:root[data-theme="dark"] .note-card p { color: #aaa69f; }
+:root[data-theme="dark"] .post-card .post-action:not(.post-bookmark) { color: #f2f0eb; }
+:root[data-theme="dark"] .post-card .post-action.post-like.is-liked { color: #e5484d; }
+:root[data-theme="dark"] .avatar--pink,
+:root[data-theme="dark"] .avatar--blue,
+:root[data-theme="dark"] .avatar--green,
+:root[data-theme="dark"] .story-avatar { color: #f2f0eb; }
+:root[data-theme="dark"] .heading-doodle,
+:root[data-theme="dark"] .note-mark { color: #d0ad35; }
+:root[data-theme="dark"] .post-bookmark.is-saved { color: #000; }
 
 * { box-sizing: border-box; }
 body { display: flex; min-height: 100vh; flex-direction: column; margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
@@ -76,6 +90,30 @@ a { color: inherit; }
 .app-layout { display: grid; flex: 1; grid-template-columns: minmax(190px, 235px) minmax(420px, 650px) minmax(230px, 285px); justify-content: center; gap: clamp(1.25rem, 3vw, 2.5rem); width: 100%; max-width: 1440px; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem); }
 .left-column, .right-column { position: sticky; top: 92px; align-self: start; display: grid; gap: 1.25rem; }
 .card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.card,.post-card,.rule-box,.note-card,.nav-dropdown,.profile-chip,.icon-button,.button,.account-card,.profile-preview,.settings-panel,.composer,.story-avatar,.side-link.is-selected,.feed-tabs button.active {
+  box-shadow: 0 2px 8px rgba(25, 24, 22, .08);
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .post-card,
+:root[data-theme="dark"] .rule-box,
+:root[data-theme="dark"] .note-card,
+:root[data-theme="dark"] .feed-heading,
+:root[data-theme="dark"] .profile-summary,
+:root[data-theme="dark"] .stories,
+:root[data-theme="dark"] .side-card,
+:root[data-theme="dark"] .nav-dropdown,
+:root[data-theme="dark"] .profile-chip,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .button,
+:root[data-theme="dark"] .account-card,
+:root[data-theme="dark"] .profile-preview,
+:root[data-theme="dark"] .settings-panel,
+:root[data-theme="dark"] .composer,
+:root[data-theme="dark"] .story-avatar,
+:root[data-theme="dark"] .side-link.is-selected,
+:root[data-theme="dark"] .feed-tabs button.active {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .34), 0 1px 5px rgba(235, 231, 220, .07);
+}
 .profile-summary { display: flex; align-items: center; gap: .75rem; padding: 1rem; cursor: pointer; }
 .profile-summary div { display: grid; line-height: 1.25; }
 .profile-summary strong { font-size: .96rem; }
@@ -129,23 +167,48 @@ h2 { margin-bottom: 0; font: 700 1.1rem var(--heading); }
 .post-author { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
 .post-time { color: var(--muted); font-size: .85rem; }
 .post-body { margin: .8rem 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.post-actions { display: flex; align-items: center; gap: .5rem; }
+.post-actions { display: flex; align-items: center; justify-content:flex-start; gap: .35rem; }
 .post-action { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
 .post-action.is-liked { color: #c9353b; }
 .post-action--icon { min-width: 32px; justify-content: center; padding: .28rem; }
 .post-action--icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .action-count { font-size: .8rem; }
+.post-actions .post-action:not(.post-bookmark):not(.post-delete) { width:42px; min-width:42px; height:42px; min-height:42px; justify-content:center; gap:2px; padding:0; border:0; border-radius:9px; background:transparent; box-shadow:none; }
+.post-actions .post-action:not(.post-bookmark):not(.post-delete):hover { border:0; background:color-mix(in srgb,var(--surface) 82%,transparent); }
+.post-actions .post-action:not(.post-bookmark):not(.post-delete) svg { width:20px; height:20px; }
+.post-actions .post-like svg,.post-actions .post-comment svg { width:23px!important; height:23px!important; }
+.post-like.is-liked svg { fill:currentColor; }
+.post-like { position:relative; overflow:visible; }
+.post-actions .post-like svg { fill:none; stroke:#fff; }
+.post-actions .post-like:not(.is-liked) svg { color:#fff; fill:none; stroke:#fff; filter:drop-shadow(0 1px 1px #0008); }
+.post-actions .post-like.is-liked svg { color:#e5484d; fill:#e5484d; stroke:#e5484d; }
+.action-heart { transform-origin:center; animation:heart-tap .38s cubic-bezier(.2,.8,.2,1.4); }
+.action-comment { transform-origin:50% 75%; animation:comment-pop .38s ease-out; }
+.action-share { transform-origin:35% 70%; animation:share-flick .42s ease-out; }
+.action-pin { transform-origin:50% 15%; animation:pin-wiggle .42s ease-in-out; }
+.post-like.is-liked svg.action-heart { animation:heart-shake 1.08s ease-in-out; }
+@keyframes heart-tap { 45% { transform:scale(1.42); } 100% { transform:scale(1); } }
+@keyframes comment-pop { 45% { transform:scale(1.25) translateY(-2px); } 100% { transform:scale(1); } }
+@keyframes share-flick { 40% { transform:translate(3px,-3px) rotate(10deg); } 100% { transform:translate(0) rotate(0); } }
+@keyframes pin-wiggle { 25% { transform:rotate(-18deg); } 65% { transform:rotate(12deg); } 100% { transform:rotate(0); } }
+@keyframes heart-shake { 12% { transform:rotate(-10deg) scale(1.12); } 24% { transform:rotate(9deg) scale(1.16); } 36% { transform:rotate(-8deg) scale(1.12); } 48% { transform:rotate(7deg); } 60% { transform:rotate(-5deg); } 72% { transform:rotate(4deg); } 100% { transform:rotate(0) scale(1); } }
+.like-heart-particle { position:absolute; z-index:4; top:50%; left:50%; color:#ef4b55; font-size:11px; line-height:1; pointer-events:none; text-shadow:0 1px 2px #0003; animation:heart-drift .72s ease-out var(--heart-delay) forwards; }
+@keyframes heart-drift { from { opacity:1; transform:translate(-50%,-50%) scale(.7); } to { opacity:0; transform:translate(calc(-50% + var(--heart-x)),calc(-50% + var(--heart-y))) scale(1.18) rotate(-12deg); } }
 .post-bookmark { margin-left: auto; min-width: 0; padding: .35rem; border-color: transparent; background: transparent; color: var(--muted); }
-.post-bookmark:hover { border-color: transparent; color: var(--text); background: transparent; }
-.post-bookmark.is-saved { border-color: transparent; background: transparent; color: #c49d24; }
+.post-bookmark { position:relative; overflow:visible; border:0; border-radius:0; box-shadow:none; }
+.post-bookmark:hover { border:0; color:var(--text); background:transparent; }
+.post-bookmark.is-saved { border:0; background:transparent; color:#000; }
 .post-bookmark.is-saved svg { fill: currentColor; }
 .post-bookmark.bookmark-pop svg { animation: bookmark-pop .48s cubic-bezier(.2, .8, .25, 1.25); }
+.save-confetti { position:absolute; top:50%; left:50%; z-index:3; width:4px; height:6px; border-radius:1px; background:var(--confetti-color); pointer-events:none; animation:save-confetti .58s ease-out forwards; }
+@keyframes save-confetti { from { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); } to { opacity:0; transform:translate(calc(-50% + var(--confetti-x)),calc(-50% + var(--confetti-y))) scale(.55) rotate(var(--confetti-turn)); } }
 @keyframes bookmark-pop { 0% { transform: translateY(-7px) scale(.75); } 55% { transform: translateY(2px) scale(1.2); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .post-bookmark.bookmark-pop svg { animation: none; } }
 .post-action:hover { border-color: var(--text-muted, var(--muted)); }
 .post-pin.is-pinned { color: #b28b19; background: var(--yellow); }
 .post-pin.is-pinned svg { fill: currentColor; }
 .post-delete { margin-left: .05rem; color: var(--muted); }
+.post-delete { border:0; background:transparent; box-shadow:none; }
 .post-delete:hover { border-color: #d98d8d; color: #b33b3b; }
 .post-card.is-pinned { outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent); outline-offset: 1px; }
 .comment-area { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--border); }
@@ -275,6 +338,7 @@ h2 { margin-bottom: 0; font: 700 1.1rem var(--heading); }
 }
 @media (prefers-reduced-motion: reduce) {
   body, .site-header, .card, .post-card, .side-card, .note-card, .feed-heading, .composer, .nav-dropdown, .nav-option, .side-link, .icon-button, .profile-chip, .button, .post-action, .site-footer { transition:none; }
+  .action-heart,.action-comment,.action-share,.action-pin,.save-confetti,.like-heart-particle { animation:none !important; }
 }
 
 /* Plain HTML account and campus pages */
@@ -310,6 +374,7 @@ body { display:flex; min-height:100vh; flex-direction:column; }
 .search-box { width:min(240px,50%); padding:.45rem .7rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
 .post-delete { margin-left:.2rem; }
 .post-pin.is-pinned { color:#a58220; background:var(--yellow); }
+.post-pin.is-pinned { background:transparent; }
 .post-card.is-pinned { outline:2px solid var(--accent); outline-offset:1px; }
 .rules-list,.settings-layout,.account-layout { display:grid; gap:.8rem; }
 .rule-box { display:grid; grid-template-columns:38px 1fr; gap:.7rem; padding:1rem; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); }

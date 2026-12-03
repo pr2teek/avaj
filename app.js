@@ -48,6 +48,7 @@ function make(tag, className, text) {
 }
 function icon(name) {
   const paths = {
+    like: '<path d="M20.8 8.7c0 5.1-8.8 11.3-8.8 11.3S3.2 13.8 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/>',
     comment: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.5-.8L4 20l1.4-4.2a7.5 7.5 0 1 1 14.6-4.3Z"/><path d="M8.5 11.5h7M8.5 14.5h4"/>',
     share: '<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 12v7h14v-7"/>',
     bookmark: '<path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4V4.75Z"/>',
@@ -84,6 +85,15 @@ function renderPost(post) {
   const time = make('time', 'post-time', post.time);
   meta.append(avatar, author, time);
   const body = make('p', 'post-body', post.body);
+  let lastPostTap = 0;
+  card.addEventListener('pointerup', (event) => {
+    if (!event.target.closest('.post-body, .post-image')) return;
+    const now = Date.now();
+    if (now - lastPostTap < 360) {
+      lastPostTap = 0;
+      like.click();
+    } else lastPostTap = now;
+  });
   if (post.image) {
     const image = make('img', 'post-image');
     image.src = post.image;
@@ -93,6 +103,8 @@ function renderPost(post) {
   const actions = make('div', 'post-actions');
 
   const like = make('button', 'post-action' + (post.liked ? ' is-liked' : ''), (post.liked ? '♥' : '♡') + ' ' + post.likes);
+  like.classList.add('post-like');
+  like.replaceChildren(icon('like'), make('span', 'action-count', String(post.likes)));
   like.type = 'button';
   like.setAttribute('aria-pressed', String(post.liked));
   like.setAttribute('aria-label', post.liked ? 'Unlike post' : 'Like post');
@@ -100,10 +112,17 @@ function renderPost(post) {
     post.liked = !post.liked;
     post.likes += post.liked ? 1 : -1;
     savePosts();
-    renderFeed();
+    like.classList.toggle('is-liked', post.liked);
+    like.setAttribute('aria-label', post.liked ? 'Unlike post' : 'Like post');
+    like.setAttribute('aria-pressed', String(post.liked));
+    like.querySelector('.action-count').textContent = String(post.likes);
+    if (post.liked) {
+      animateAction(like, 'action-heart', 1150);
+      showLikeHearts(like);
+    }
   });
 
-  const commentButton = make('button', 'post-action post-action--icon');
+  const commentButton = make('button', 'post-action post-action--icon post-comment');
   commentButton.append(icon('comment'), make('span', 'action-count', String(post.comments.length)));
   commentButton.type = 'button';
   commentButton.setAttribute('aria-label', `${post.comments.length} ${post.comments.length === 1 ? 'comment' : 'comments'}`);
@@ -111,6 +130,7 @@ function renderPost(post) {
   commentButton.addEventListener('click', () => {
     const area = card.querySelector('.comment-area');
     area.hidden = !area.hidden;
+    animateAction(commentButton, 'action-comment');
   });
 
   const share = make('button', 'post-action post-action--icon post-share');
@@ -119,6 +139,7 @@ function renderPost(post) {
   share.setAttribute('aria-label', 'Share post');
   share.title = 'Share post';
   share.addEventListener('click', async () => {
+    animateAction(share, 'action-share');
     const link = window.location.href.split('#')[0] + '#' + post.id;
     try {
       await navigator.clipboard.writeText(link);
@@ -138,27 +159,37 @@ function renderPost(post) {
     if (pinnedPosts.has(post.id)) pinnedPosts.delete(post.id);
     else pinnedPosts.add(post.id);
     savePins();
-    renderFeed();
+    const active = pinnedPosts.has(post.id);
+    pin.classList.toggle('is-pinned', active);
+    pin.setAttribute('aria-pressed', String(active));
+    pin.setAttribute('aria-label', active ? 'Unpin post' : 'Pin post');
+    pin.title = active ? 'Unpin post' : 'Pin post';
+    card.classList.toggle('is-pinned', active);
+    animateAction(pin, 'action-pin');
     renderSaved();
   });
 
-  const remove = make('button', 'post-action post-action--icon post-delete');
-  remove.append(icon('delete'));
-  remove.type = 'button';
-  remove.setAttribute('aria-label', 'Delete post');
-  remove.title = 'Delete post';
-  remove.addEventListener('click', () => {
-    if (!window.confirm('Delete this post? This can’t be undone.')) return;
-    posts = posts.filter((item) => item.id !== post.id);
-    savedPosts.delete(post.id);
-    pinnedPosts.delete(post.id);
-    savePosts();
-    saveBookmarks();
-    savePins();
-    renderFeed();
-    renderSaved();
-    showToast('Post deleted.');
-  });
+  const isOwnPost = post.handle === currentUser.handle;
+  let remove;
+  if (isOwnPost) {
+    remove = make('button', 'post-action post-action--icon post-delete');
+    remove.append(icon('delete'));
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Delete post');
+    remove.title = 'Delete post';
+    remove.addEventListener('click', () => {
+      if (!window.confirm('Delete this post? This can’t be undone.')) return;
+      posts = posts.filter((item) => item.id !== post.id);
+      savedPosts.delete(post.id);
+      pinnedPosts.delete(post.id);
+      savePosts();
+      saveBookmarks();
+      savePins();
+      renderFeed();
+      renderSaved();
+      showToast('Post deleted.');
+    });
+  }
 
   const bookmark = make('button', 'post-action post-action--icon post-bookmark' + (savedPosts.has(post.id) ? ' is-saved' : ''));
   const bookmarkIcon = icon('bookmark');
@@ -176,13 +207,15 @@ function renderPost(post) {
     bookmark.classList.remove('bookmark-pop');
     void bookmark.offsetWidth;
     if (isSaved) bookmark.classList.add('bookmark-pop');
+    if (isSaved) showSaveConfetti(bookmark);
     bookmark.setAttribute('aria-label', isSaved ? 'Remove bookmark' : 'Save post');
     bookmark.setAttribute('aria-pressed', String(isSaved));
     bookmark.title = isSaved ? 'Remove bookmark' : 'Save post';
     renderSaved();
     showToast(savedPosts.has(post.id) ? 'Post saved.' : 'Bookmark removed.');
   });
-  actions.append(like, commentButton, share, pin, remove);
+  actions.append(like, commentButton, share, pin);
+  if (remove) actions.append(remove);
   actions.append(bookmark);
 
   const commentArea = make('div', 'comment-area');
@@ -212,6 +245,39 @@ function renderPost(post) {
   if (!post.image) card.append(meta, body, actions, commentArea);
   else card.append(actions, commentArea);
   return card;
+}
+
+function showSaveConfetti(button) {
+  const colors = ['#e5a6a6', '#e6ca72', '#9ebbd0', '#a9c2a8', '#c3b4dc'];
+  for (let i = 0; i < 7; i += 1) {
+    const bit = make('span', 'save-confetti');
+    bit.style.setProperty('--confetti-color', colors[i % colors.length]);
+    bit.style.setProperty('--confetti-x', `${(Math.random() - .5) * 40}px`);
+    bit.style.setProperty('--confetti-y', `${-12 - Math.random() * 20}px`);
+    bit.style.setProperty('--confetti-turn', `${Math.random() * 180}deg`);
+    button.append(bit);
+    window.setTimeout(() => bit.remove(), 620);
+  }
+}
+
+function showLikeHearts(button) {
+  for (let i = 0; i < 5; i += 1) {
+    const heart = make('span', 'like-heart-particle', '♥');
+    heart.style.setProperty('--heart-x', `${(i - 2) * 9 + (Math.random() - .5) * 8}px`);
+    heart.style.setProperty('--heart-y', `${-12 - Math.random() * 15}px`);
+    heart.style.setProperty('--heart-delay', `${i * 35}ms`);
+    button.append(heart);
+    window.setTimeout(() => heart.remove(), 820);
+  }
+}
+
+function animateAction(button, animationClass, duration = 650) {
+  const svg = button.querySelector('svg');
+  if (!svg) return;
+  svg.classList.remove(animationClass);
+  void svg.offsetWidth;
+  svg.classList.add(animationClass);
+  window.setTimeout(() => svg.classList.remove(animationClass), duration);
 }
 
 function renderFeed() {
