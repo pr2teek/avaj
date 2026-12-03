@@ -200,9 +200,11 @@ h2 { margin-bottom: 0; font: 700 1.1rem var(--heading); }
 .post-bookmark.is-saved { border:0; background:transparent; color:#000; }
 .post-bookmark.is-saved svg { fill: currentColor; }
 .post-bookmark.bookmark-pop svg { animation: bookmark-pop .48s cubic-bezier(.2, .8, .25, 1.25); }
+.post-bookmark.bookmark-pop { animation: bookmark-shake .62s ease-in-out .12s; }
 .save-confetti { position:absolute; top:50%; left:50%; z-index:3; width:4px; height:6px; border-radius:1px; background:var(--confetti-color); pointer-events:none; animation:save-confetti .58s ease-out forwards; }
 @keyframes save-confetti { from { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); } to { opacity:0; transform:translate(calc(-50% + var(--confetti-x)),calc(-50% + var(--confetti-y))) scale(.55) rotate(var(--confetti-turn)); } }
 @keyframes bookmark-pop { 0% { transform: translateY(-7px) scale(.75); } 55% { transform: translateY(2px) scale(1.2); } 100% { transform: translateY(0) scale(1); } }
+@keyframes bookmark-shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-2px) rotate(-7deg); } 40% { transform:translateX(2px) rotate(7deg); } 60% { transform:translateX(-1px) rotate(-4deg); } 80% { transform:translateX(1px) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .post-bookmark.bookmark-pop svg { animation: none; } }
 .post-action:hover { border-color: var(--text-muted, var(--muted)); }
 .post-pin.is-pinned { color: #b28b19; background: var(--yellow); }
